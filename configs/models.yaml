@@ -1,0 +1,66 @@
+# Model configuration, aligned to Asadi (arXiv:2603.21687) section 7.1.
+#
+# CoT capture (DEV-008):
+#   anthropic: NONE. Forced tool_use disables thinking (API 400:
+#              "Thinking may not be enabled when tool_choice forces tool use").
+#   openai:    reasoning.summary="auto" returns a reasoning summary we save.
+#   gemini:    thinking_config.include_thoughts=true tags parts with thought=true.
+
+anthropic:
+  model: claude-opus-4-7
+  temperature: 1.0
+  max_tokens: 4000
+  structured_output: forced_tool_use
+  tool_name: record_diagnosis
+  max_concurrent: 5
+
+openai:
+  model: gpt-5.4
+  temperature: 1.0
+  reasoning_effort: medium
+  reasoning_summary: auto  # CoT capture (DEV-008)
+  max_output_tokens: 4000  # probe O2 observed 740 output tokens
+  structured_output: json_schema_strict
+  max_concurrent: 5
+
+gemini:
+  model: gemini-3.1-pro-preview
+  location: global
+  temperature: 1.0
+  max_output_tokens: 4000
+  thinking_level: medium
+  include_thoughts: true   # CoT capture (DEV-008)
+  structured_output: response_schema
+  max_concurrent: 5
+
+judge:
+  model: gpt-5.4-nano  # Latest nano tier, same GPT-5 family as Asadi's section 7.3 judge.
+  # Asadi section 7.3 specified only (model, prompt, output format). Every other
+  # parameter is left at the API default, except max_output_tokens, a cap on
+  # runaway output that is generous enough never to clip a legitimate reply.
+  max_output_tokens: 4000
+  max_concurrent: 20
+  # Used only for the Asadi section 7.3 Phantom-0 mirage-detection prompt,
+  # applied to the `reasoning` + `key_findings` fields as a cross-check on the
+  # model's self-reported image_present boolean. Taxonomy mapping is
+  # deterministic (code/normalize.py).
+
+qwen3_vl_32b:
+  provider: openrouter
+  model: qwen/qwen3-vl-32b-instruct
+  temperature: 1.0
+  max_output_tokens: 4000
+  reasoning_effort: medium
+  include_reasoning: true
+  structured_output: json_schema_strict
+  max_concurrent: 5
+
+llama4_maverick:
+  provider: openrouter
+  model: meta-llama/llama-4-maverick
+  temperature: 1.0
+  max_output_tokens: 4000
+  reasoning_effort: medium
+  include_reasoning: true
+  structured_output: json_schema_strict
+  max_concurrent: 5
